@@ -60,10 +60,10 @@ const GridComponentFactory = forwardRef(
       updateRecords?: (
         skip?: string,
         sort?: string,
-        filter?: string
+        filter?: string,
       ) => Promise<any>;
     },
-    ref
+    ref,
   ) => {
     const editOptions: EditSettingsModel = {
       allowEditing: allowEditing,
@@ -115,6 +115,16 @@ const GridComponentFactory = forwardRef(
       showFilterBarOperator: true,
     };
 
+    // check due date cell if it's past due date
+
+    const queryCellInfo = (args: any) => {
+      if (args.column.field === 'dueDate') {
+        args.cell.style.color =
+          new Date(args.data.dueDate) < new Date() && !args.data.paymentDate
+            ? 'red'
+            : 'inherit';
+      }
+    };
     // item template for dropdownlist
 
     const dropdownIconTemplate = (props: any) => {
@@ -125,29 +135,32 @@ const GridComponentFactory = forwardRef(
               props.Id === 'Miscellaneous' || props.Id === 'Διάφορα'
                 ? '/miscellaneous-icon.svg'
                 : props.Id === 'Clothing' || props.Id === 'Ένδυση/Υπόδυση'
-                ? '/clothing-icon.svg'
-                : props.Id === 'Taxes' || props.Id === 'Φόροι'
-                ? '/tax-icon.svg'
-                : props.Id === 'Transportation' || props.Id === 'Μεταφορικά'
-                ? '/transportation-icon.svg'
-                : props.Id === 'Medical' || props.Id === 'Ιατρικά'
-                ? '/medical-icon.svg'
-                : props.Id === 'Utilities' || props.Id === 'Κοινής ωφέλειας'
-                ? '/utilities-icon.svg'
-                : props.Id === 'Leisure' || props.Id === 'Αναψυχή/Διασκέδαση'
-                ? '/leisure-icon.svg'
-                : props.Id === 'Foodstuffs' || props.Id === 'Τρόφιμα'
-                ? '/foodstuff-icon.svg'
-                : props.Id === 'Electronics/Appliances' ||
-                  props.Id === 'Ηλεκτρ. είδη/Ηλεκτρ. συσκευές'
-                ? '/electronics-icon.svg'
-                : props.Id === 'Telecommunications' ||
-                  props.Id === 'Τηλεπικοινωνίες'
-                ? '/telecoms-icon.svg'
-                : props.Id === 'Rent/Leasing' ||
-                  props.Id === 'Ενοίκια/Μισθώσεις'
-                ? '/rent-icon.svg'
-                : '/loans-icon.svg'
+                  ? '/clothing-icon.svg'
+                  : props.Id === 'Taxes' || props.Id === 'Φόροι'
+                    ? '/tax-icon.svg'
+                    : props.Id === 'Transportation' || props.Id === 'Μεταφορικά'
+                      ? '/transportation-icon.svg'
+                      : props.Id === 'Medical' || props.Id === 'Ιατρικά'
+                        ? '/medical-icon.svg'
+                        : props.Id === 'Utilities' ||
+                            props.Id === 'Κοινής ωφέλειας'
+                          ? '/utilities-icon.svg'
+                          : props.Id === 'Leisure' ||
+                              props.Id === 'Αναψυχή/Διασκέδαση'
+                            ? '/leisure-icon.svg'
+                            : props.Id === 'Foodstuffs' ||
+                                props.Id === 'Τρόφιμα'
+                              ? '/foodstuff-icon.svg'
+                              : props.Id === 'Electronics/Appliances' ||
+                                  props.Id === 'Ηλεκτρ. είδη/Ηλεκτρ. συσκευές'
+                                ? '/electronics-icon.svg'
+                                : props.Id === 'Telecommunications' ||
+                                    props.Id === 'Τηλεπικοινωνίες'
+                                  ? '/telecoms-icon.svg'
+                                  : props.Id === 'Rent/Leasing' ||
+                                      props.Id === 'Ενοίκια/Μισθώσεις'
+                                    ? '/rent-icon.svg'
+                                    : '/loans-icon.svg'
             }
             alt="expense type icon"
             width={22}
@@ -299,7 +312,7 @@ const GridComponentFactory = forwardRef(
                 filter.properties.value,
                 filter.properties.operator,
               ];
-            }
+            },
           ),
         ];
       }
@@ -338,7 +351,7 @@ const GridComponentFactory = forwardRef(
           const updatedData = await updateRecords(
             state.skip,
             sortField,
-            filterFields.length > 0 ? JSON.stringify(filterFields) : 'false'
+            filterFields.length > 0 ? JSON.stringify(filterFields) : 'false',
           );
           if (updatedData?.status) {
             redirect('/');
@@ -363,12 +376,12 @@ const GridComponentFactory = forwardRef(
           (entryKey === 'paymentDate' && state.data[entryKey])
         ) {
           convertedDate = new Date(
-            state.data[entryKey].toString().substring(0, 15)
+            state.data[entryKey].toString().substring(0, 15),
           ).toISOString();
           state.data[entryKey] = convertedDate;
         } else if (entryKey === 'googleCalendarDate' && state.data[entryKey]) {
           convertedDate = new Date(
-            state.data[entryKey].toString().substring(0, 21)
+            state.data[entryKey].toString().substring(0, 21),
           ).toISOString();
           state.data[entryKey] = convertedDate;
         }
@@ -407,7 +420,7 @@ const GridComponentFactory = forwardRef(
               ...state.data,
               googleCalendarDateAction,
             }),
-          }
+          },
         );
         if (result) {
           const updatedData = await result.json();
@@ -456,6 +469,7 @@ const GridComponentFactory = forwardRef(
           dataSourceChanged={dataSourceChanged}
           dataStateChange={dataStateChange}
           pageSettings={{ pageSize: 10 }}
+          queryCellInfo={queryCellInfo}
         >
           <Inject
             services={[Sort, Filter, Reorder, Page, Resize, Edit, Toolbar]}
@@ -478,13 +492,13 @@ const GridComponentFactory = forwardRef(
                   col.field === 'paymentDate' || col.field === 'dueDate'
                     ? 'date'
                     : col.field === 'googleCalendarDate'
-                    ? 'datetime'
-                    : col.field === 'comments' ||
-                      col.field === 'billIssuerOrExpenseType'
-                    ? 'string'
-                    : col.field === 'amount'
-                    ? 'number'
-                    : undefined
+                      ? 'datetime'
+                      : col.field === 'comments' ||
+                          col.field === 'billIssuerOrExpenseType'
+                        ? 'string'
+                        : col.field === 'amount'
+                          ? 'number'
+                          : undefined
                 }
                 format={
                   (col.field === 'billIssuerOrExpenseType' &&
@@ -492,10 +506,10 @@ const GridComponentFactory = forwardRef(
                   col.field === 'comments'
                     ? 'string'
                     : col.field === 'paymentDate' || col.field === 'dueDate'
-                    ? 'yMd'
-                    : col.field === 'googleCalendarDate'
-                    ? dateTime
-                    : 'C2'
+                      ? 'yMd'
+                      : col.field === 'googleCalendarDate'
+                        ? dateTime
+                        : 'C2'
                 }
                 textAlign={
                   col.field === 'googleCalendarDate' ||
@@ -503,39 +517,39 @@ const GridComponentFactory = forwardRef(
                   col.field === 'dueDate'
                     ? 'Right'
                     : col.field === 'billIssuerOrExpenseType'
-                    ? 'Left'
-                    : 'Center'
+                      ? 'Left'
+                      : 'Center'
                 }
                 validationRules={
                   col.field === 'billIssuerOrExpenseType' ||
                   col.field === 'amount'
                     ? { required: true }
                     : col.field === 'dueDate' ||
-                      col.field === 'paymentDate' ||
-                      col.field === 'googleCalendarDate'
-                    ? {
-                        regex: [
-                          locale?.includes('el')
-                            ? new RegExp(
-                                '^([1-9]|1[0-9]|2[0-9]|3[0-1])\\/([1-9]|1[0-2])\\/(19|20)\\d{2}(\\s([0-9]|1[0-2]):[0-5]\\d\\s[πμ].μ.)?$'
-                              )
-                            : new RegExp(
-                                '^([1-9]|1[0-2])\\/([1-9]|1[0-9]|2[0-9]|3[0-1])\\/(19|20)\\d{2}(\\s([0-9]|1[0-2]):[0-5]\\d\\s[AP]M)?$'
-                              ),
-                          t('errorDateMessage'),
-                        ],
-                      }
-                    : col.field === 'comments'
-                    ? { required: false }
-                    : undefined
+                        col.field === 'paymentDate' ||
+                        col.field === 'googleCalendarDate'
+                      ? {
+                          regex: [
+                            locale?.includes('el')
+                              ? new RegExp(
+                                  '^([1-9]|1[0-9]|2[0-9]|3[0-1])\\/([1-9]|1[0-2])\\/(19|20)\\d{2}(\\s([0-9]|1[0-2]):[0-5]\\d\\s[πμ].μ.)?$',
+                                )
+                              : new RegExp(
+                                  '^([1-9]|1[0-2])\\/([1-9]|1[0-9]|2[0-9]|3[0-1])\\/(19|20)\\d{2}(\\s([0-9]|1[0-2]):[0-5]\\d\\s[AP]M)?$',
+                                ),
+                            t('errorDateMessage'),
+                          ],
+                        }
+                      : col.field === 'comments'
+                        ? { required: false }
+                        : undefined
                 }
                 template={
                   col.field === 'billIssuerOrExpenseType' &&
                   billIssuerOrExpenseTypeAsDropdown
                     ? expensesDropDownTemplate
                     : col.field === 'googleCalendarDate'
-                    ? dateTimeTemplate
-                    : false
+                      ? dateTimeTemplate
+                      : false
                 }
                 editType={
                   col.field === 'comments' ||
@@ -543,13 +557,13 @@ const GridComponentFactory = forwardRef(
                     !billIssuerOrExpenseTypeAsDropdown)
                     ? 'stringedit'
                     : col.field === 'billIssuerOrExpenseType' &&
-                      billIssuerOrExpenseTypeAsDropdown
-                    ? 'dropdownedit'
-                    : col.field === 'paymentDate' || col.field === 'dueDate'
-                    ? 'datepickeredit'
-                    : col.field === 'googleCalendarDate'
-                    ? 'datetimepickeredit'
-                    : 'numericedit'
+                        billIssuerOrExpenseTypeAsDropdown
+                      ? 'dropdownedit'
+                      : col.field === 'paymentDate' || col.field === 'dueDate'
+                        ? 'datepickeredit'
+                        : col.field === 'googleCalendarDate'
+                          ? 'datetimepickeredit'
+                          : 'numericedit'
                 }
                 edit={
                   col.field === 'billIssuerOrExpenseType' &&
@@ -563,7 +577,7 @@ const GridComponentFactory = forwardRef(
         </GridComponent>
       </div>
     );
-  }
+  },
 );
 
 //assign display name to component

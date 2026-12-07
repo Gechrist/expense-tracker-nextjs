@@ -38,6 +38,7 @@ import el from '../../messages/elLocalization.json';
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+// @ts-expect-error SyncFusion CSS is a side-effect stylesheet without module declarations.
 import '@/styles/SyncFusion.css';
 
 const UserCharts = (): React.ReactNode => {
@@ -55,7 +56,7 @@ const UserCharts = (): React.ReactNode => {
       numbers,
       timeZoneNames,
       numberingSystems,
-      weekData
+      weekData,
     );
     L10n.load(el);
     setCulture('el');
@@ -227,7 +228,7 @@ const UserCharts = (): React.ReactNode => {
       args.value ? args.value[1] : 'false',
       'false',
       'false',
-      'false'
+      'false',
     );
     if (data?.status) {
       redirect('/');
@@ -262,7 +263,7 @@ const UserCharts = (): React.ReactNode => {
       'false',
       'false',
       'false',
-      'false'
+      'false',
     );
     if (data && typeof data !== 'string' && !data.error) {
       setRecords((prevState: any) => {
