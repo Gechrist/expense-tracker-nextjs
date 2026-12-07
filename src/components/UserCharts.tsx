@@ -38,7 +38,6 @@ import el from '../../messages/elLocalization.json';
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-// @ts-expect-error SyncFusion CSS is a side-effect stylesheet without module declarations.
 import '@/styles/SyncFusion.css';
 
 const UserCharts = (): React.ReactNode => {
